@@ -1,0 +1,7 @@
+# Python
+.venv/
+__pycache__/
+
+# Private Wi-Fi settings for the ESP32 (copy the *.example.* files)
+esp32_lights/wifi_config.py
+esp32_lights/wifi_config.h

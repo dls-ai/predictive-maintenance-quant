@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QpulsE · Quantum motor health monitor</title>
+<meta name="claude:search" content="Interactive demo of a quantum machine-learning model that classifies a small brushed DC motor as Normal, Warning or Critical from four sensor readings. Move sliders for temperature, vibration, current and speed, or load preset fault patterns, and see the predicted state in green, blue or red. Includes a guide to realistic input values and the model's test results. Also known as a predictive maintenance simulator or condition monitoring playground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap">
+<style>
+/* Quantum Indigo */
+:root{color-scheme:light dark;--bg:light-dark(#f1f0f7,#12111c);--card:light-dark(#fff,#1d1b2e);--ink:light-dark(#1b1930,#eceaf7);--mute:light-dark(#5a5874,#a9a6c2);--line:light-dark(#dcd9ea,#34314a);--accent:light-dark(#5b4bdb,#a79bff);--onaccent:light-dark(#fff,#12111c);
+--Normal:light-dark(#17803a,#3fb862);--Warning:light-dark(#1f5fd6,#5a93ff);--Critical:light-dark(#c8102e,#ff5a6a);--sNormal:#17803a;--sWarning:#1f5fd6;--sCritical:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700;margin:0 0 8px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 16px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:14px;padding:20px}
+.sensor{padding:14px 0;border-top:1px solid var(--line)}
+.sensor:first-of-type{border-top:0;padding-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.row label{font-weight:500}
+.num{display:flex;align-items:center;gap:6px}
+input[type=number]{width:7.5em;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.track{position:relative;margin-top:6px}
+.band-n{position:absolute;top:50%;height:8px;margin-top:-4px;background:var(--Normal);opacity:.5;border-radius:4px;pointer-events:none}
+input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-color:var(--ink);position:relative}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+#status{border-radius:14px;padding:22px 20px;color:#fff;transition:background .25s}
+#status .big{font-size:clamp(40px,6vw,56px);font-weight:700;line-height:1}
+#status p{margin:8px 0 0;font-size:17px}
+@media(prefers-reduced-motion:reduce){#status{transition:none}}
+.note{border-left:4px solid var(--accent);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;margin-top:14px}
+.note[hidden]{display:none}
+.bars{display:grid;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink);border-radius:5px}
+.bar b{font-weight:500;text-align:right}
+.duel{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.duel:first-child{border-top:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--mute)}
+td button{min-height:36px;padding:4px 12px;font-size:14px}
+ol{margin:0;padding-left:1.3em}ol li{margin-bottom:10px;max-width:70ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 16px}
+.stat{background:var(--card);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:32px;line-height:1.1}
+.lamps{display:flex;gap:18px;justify-content:center;margin:10px 0}
+.lamp{width:64px;height:64px;border-radius:50%;background:var(--c);opacity:.15;transition:opacity .2s,box-shadow .2s}
+.lamp.on{opacity:1;box-shadow:0 0 28px 8px var(--c)}
+.lamp-l{display:flex;gap:18px;justify-content:center;font-size:13px}.lamp-l span{width:64px;text-align:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+header.band{background:var(--accent);color:var(--onaccent);padding-bottom:clamp(24px,4vw,48px)!important}
+header .mute{color:inherit;opacity:.85}
+header.band{text-align:center}header.band p{margin-left:auto;margin-right:auto}
+.btn-p{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:500}
+.btn-p:hover{filter:brightness(1.1);border-color:var(--accent)}
+select{font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.simhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.simctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center}
+@media(max-width:820px){.simgrid{grid-template-columns:minmax(0,1fr)}}
+#motor{width:100%;height:auto;display:block}
+.gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gauge{background:var(--bg);border-radius:12px;padding:10px 12px 8px;text-align:center}
+.gauge svg{width:100%;height:auto;display:block}
+.gauge .gv{font-size:20px;font-weight:700;line-height:1.1}
+.gauge .gn{font-size:13px;color:var(--mute)}
+#clock{font-variant-numeric:tabular-nums;font-weight:500}
+#simcard{transition:box-shadow .3s}
+#simcard.warn{box-shadow:0 0 0 2px var(--sWarning)}
+#simcard.crit{animation:alarm 1s infinite}
+#simcard.tripped{box-shadow:0 0 0 3px var(--sCritical)}
+
+@keyframes alarm{50%{box-shadow:0 0 0 3px var(--sCritical),0 0 32px 4px color-mix(in srgb,var(--sCritical) 45%,transparent)}}
+@media(prefers-reduced-motion:reduce){#simcard.crit{animation:none;box-shadow:0 0 0 3px var(--sCritical)}}
+#beacon{transition:fill .2s}
+#simlog{margin:12px 0 0;min-height:1.5em}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.navwrap{position:sticky;top:12px;z-index:10;display:flex;justify-content:center;padding:0 12px;margin-top:-26px;pointer-events:none}
+.capsule{position:relative;display:flex;gap:2px;padding:5px;border-radius:999px;pointer-events:auto;
+  background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line);box-shadow:0 6px 24px rgba(27,25,48,.18);transition:box-shadow .3s,transform .3s}
+.capsule.scrolled{transform:scale(.96);box-shadow:0 10px 30px rgba(27,25,48,.28)}
+.capsule a{position:relative;z-index:1;display:flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:999px;
+  color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap;transition:color .3s}
+.capsule a[aria-current=true]{color:var(--onaccent)}
+.capsule .pill{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:var(--accent);
+  transition:left .35s cubic-bezier(.3,1.3,.5,1),width .35s cubic-bezier(.3,1.3,.5,1)}
+.capsule .live{width:8px;height:8px;border-radius:50%;background:var(--sNormal);display:none}
+.capsule .live.on{display:inline-block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media(max-width:520px){.capsule a{padding:8px 11px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.capsule .pill,.capsule{transition:none}.capsule .live.on{animation:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <h1>QpulsE</h1>
+    <p class="mute">Set the four sensor readings of a 6 V, 130-size DC motor. A 4-qubit quantum classifier, trained on 100,000 readings from 200 motor runs, reports the motor's condition. Start from a preset, then change one value at a time.</p>
+  </div>
+</header>
+
+<div class="navwrap">
+  <nav class="capsule" id="nav" aria-label="Sections">
+    <span class="pill" id="pill"></span>
+    <a href="#auto"><span class="live" id="livedot"></span>Automatic simulator</a>
+    <a href="#manual">Manual simulator</a>
+    <a href="#results">Results</a>
+  </nav>
+</div>
+
+<section class="band" id="auto" style="padding-bottom:0" aria-labelledby="sim-h">
+  <div class="wrap card" id="simcard">
+    <div class="simhead">
+      <h3 id="sim-h" style="margin:0">Live motor simulator <span class="mute small">· <span id="clock">t = 00:00</span></span></h3>
+      <div class="simctl">
+        <label class="small mute" for="scen">Fault</label>
+        <select id="scen">
+          <option value="random">Random fault</option>
+          <option value="overload">Overload</option>
+          <option value="bearing_wear">Worn bearing</option>
+          <option value="imbalance">Imbalance</option>
+          <option value="healthy">Healthy (no fault)</option>
+        </select>
+        <select id="speed" aria-label="Simulation speed"><option value="1">1×</option><option value="3">3×</option><option value="8">8×</option></select>
+        <button id="go" class="btn-p">▶ Start simulator</button>
+        <button id="reset">Reset</button>
+        <button id="snd" aria-pressed="true" title="Motor hum and alarms">🔊 Sound on</button>
+      </div>
+    </div>
+    <div class="simgrid">
+      <svg id="motor" viewBox="0 -40 400 280" role="img" aria-label="Animated motor: spins with speed, shakes with vibration and alarms, glows and smokes when hot">
+        <defs>
+          <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8f86f0"/><stop offset=".35" stop-color="#5b4bdb"/><stop offset=".8" stop-color="#2e2585"/><stop offset="1" stop-color="#1e1859"/>
+          </linearGradient>
+          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e9e8f0"/><stop offset=".5" stop-color="#9c9aae"/><stop offset="1" stop-color="#5d5b70"/>
+          </linearGradient>
+          <radialGradient id="heatG" cx=".5" cy=".55" r=".6">
+            <stop offset="0" stop-color="#ffcf4a"/><stop offset=".45" stop-color="#ff6a1f"/><stop offset="1" stop-color="#c8102e" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+          <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <clipPath id="bodyClip"><rect x="40" y="62" width="200" height="110" rx="22"/></clipPath>
+        </defs>
+        <ellipse cx="200" cy="212" rx="180" ry="10" fill="#000" opacity=".18"/>
+        <rect x="16" y="196" width="368" height="14" rx="4" fill="url(#steel)"/>
+        <g fill="#4a4860"><circle cx="36" cy="203" r="3"/><circle cx="364" cy="203" r="3"/><circle cx="200" cy="203" r="3"/></g>
+        <g id="shake">
+          <path d="M66 166 h44 l6 30 h-56 Z" fill="#3b3756"/><path d="M172 166 h44 l6 30 h-56 Z" fill="#3b3756"/>
+          <rect x="22" y="78" width="26" height="78" rx="10" fill="url(#steel)"/>
+          <rect x="40" y="62" width="200" height="110" rx="22" fill="url(#bodyG)"/>
+          <g clip-path="url(#bodyClip)">
+            <g fill="#000" opacity=".16"><rect x="40" y="76" width="200" height="5"/><rect x="40" y="94" width="200" height="5"/><rect x="40" y="130" width="200" height="5"/><rect x="40" y="148" width="200" height="5"/></g>
+            <rect x="40" y="66" width="200" height="8" fill="#fff" opacity=".22"/>
+            <rect id="heat" x="20" y="50" width="240" height="140" fill="url(#heatG)" opacity="0" style="mix-blend-mode:screen"/>
+          </g>
+          <rect x="70" y="106" width="74" height="22" rx="3" fill="#ecebf5" opacity=".92"/>
+          <text x="107" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#2e2585" font-family="Geist,system-ui">UC-061 · 6 V DC</text>
+          <rect x="112" y="36" width="64" height="28" rx="5" fill="#3b3756"/>
+          <rect x="118" y="42" width="52" height="16" rx="3" fill="#24213a"/>
+          <circle id="beacon" cx="144" cy="50" r="6" fill="#666" filter="url(#glow)"/>
+          <rect x="234" y="80" width="30" height="74" rx="10" fill="url(#steel)"/>
+          <rect x="262" y="109" width="36" height="16" rx="3" fill="url(#steel)"/>
+          <g id="rotor">
+            <circle cx="322" cy="117" r="56" fill="#1d1b2e"/>
+            <g fill="url(#bodyG)">
+              <path d="M322 117 C310 90 312 70 322 63 C336 70 336 92 322 117 Z"/>
+              <path d="M322 117 C310 90 312 70 322 63 C336 70 336 92 322 117 Z" transform="rotate(60 322 117)"/>
+              <path d="M322 117 C310 90 312 70 322 63 C336 70 336 92 322 117 Z" transform="rotate(120 322 117)"/>
+              <path d="M322 117 C310 90 312 70 322 63 C336 70 336 92 322 117 Z" transform="rotate(180 322 117)"/>
+              <path d="M322 117 C310 90 312 70 322 63 C336 70 336 92 322 117 Z" transform="rotate(240 322 117)"/>
+              <path d="M322 117 C310 90 312 70 322 63 C336 70 336 92 322 117 Z" transform="rotate(300 322 117)"/>
+            </g>
+            <circle cx="322" cy="117" r="12" fill="url(#steel)"/>
+            <circle cx="322" cy="70" r="3.5" fill="#ffcf4a"/>
+          </g>
+          <g fill="none" stroke="#9c9aae" stroke-width="2" opacity=".85">
+            <circle cx="322" cy="117" r="60" stroke-width="5" stroke="url(#steel)"/>
+            <circle cx="322" cy="117" r="44"/><circle cx="322" cy="117" r="28"/>
+            <path d="M262 117 H382 M322 57 V177"/>
+          </g>
+        </g>
+        <g id="smoke" filter="url(#blur)"></g>
+        <g id="trip" opacity="0" pointer-events="none">
+          <rect x="96" y="-30" width="208" height="40" rx="20" fill="#c8102e"/>
+          <text x="200" y="-4" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="Geist,system-ui" letter-spacing="1">⏻ AUTO SHUTDOWN</text>
+        </g>
+      </svg>
+      <div class="gauges" id="gauges"></div>
+    </div>
+    <p id="simlog" class="small mute" aria-live="polite">Press Start: a fault grows inside the motor and the sensors drift on their own while the quantum model watches.</p>
+  </div>
+</section>
+
+<main class="band" id="manual">
+  <div class="wrap grid">
+    <section class="card" aria-labelledby="in-h">
+      <h3 id="in-h">Sensor readings <span class="mute small">(30-second averages)</span></h3>
+      <div id="sensors"></div>
+      <div class="presets" id="presets"></div>
+      <div class="presets"><button id="real">Load a real test window</button></div>
+      <p class="small mute" style="margin:4px 0 0">The green strip on each slider shows typical healthy values. Every value range is the range the model was trained on.</p>
+    </section>
+
+    <section aria-live="polite">
+      <div id="status"><div class="big" id="state">Normal</div><p id="action"></p></div>
+      <div class="card" style="margin-top:14px" aria-labelledby="led-h">
+        <h3 id="led-h">Motor lights</h3>
+        <div class="lamps"><span class="lamp" id="L-Critical" style="--c:#e0102e"></span><span class="lamp" id="L-Warning" style="--c:#1f6bff"></span><span class="lamp" id="L-Normal" style="--c:#19b34a"></span></div>
+        <div class="lamp-l mute"><span>Critical</span><span>Warning</span><span>Normal</span></div>
+        <p class="small mute" id="link" style="margin:10px 0 0">Connecting to the light server…</p>
+      </div>
+      <div class="note" id="source" hidden></div>
+      <div class="note" id="physics" hidden></div>
+      <div class="card" style="margin-top:14px">
+        <h3>Qubit angles</h3>
+        <p class="small mute">Each reading turns one qubit by an angle between 0 and 1 radian, and neighbouring qubits are entangled (ZZ feature map). The model compares this quantum state with its 297 stored training windows (support vectors).</p>
+        <div class="bars" id="angles"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>How it decided</h3>
+        <p class="small mute">Three yes-or-no classifiers each compare two states. The state with the most votes wins; margin shows how sure each one was.</p>
+        <div id="duels"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<section class="band" style="background:var(--card)" aria-labelledby="guide-h">
+  <div class="wrap cols">
+    <div>
+      <h2 id="guide-h">How to choose input values</h2>
+      <ol>
+        <li><b>Think of a 30-second average</b>, not a single spike. A healthy motor sits around 40 °C, 0.20 g, 0.13 A and 10,450 rpm.</li>
+        <li><b>Sensors move together.</b> A real fault changes several readings at once, in the directions shown in the table.</li>
+        <li><b>Extra load (overload):</b> current rises, speed drops, and the motor heats up. This is the strongest signal.</li>
+        <li><b>Worn bearing:</b> vibration and current both rise a little, and speed drops slightly.</li>
+        <li><b>Imbalance:</b> vibration rises sharply while current and speed barely change.</li>
+        <li><b>Random values?</b> The page warns you if speed and current don't fit together on this motor. The model still answers, but it hasn't seen anything like that combination, so treat the answer as a guess.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Typical readings for each fault <span class="mute small">(median of all recorded windows)</span></h3>
+      <div class="scroll"><table id="patterns"><thead><tr><th>Fault</th><th>State</th><th>Temp °C</th><th>Vib g</th><th>Current A</th><th>RPM</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="results" aria-labelledby="res-h">
+  <div class="wrap">
+    <h2 id="res-h">How well it works</h2>
+    <p class="mute">Tested on 40 motor runs (640 windows) that were kept out of training.</p>
+    <div class="stats">
+      <div class="stat"><b>93.8%</b>accuracy</div>
+      <div class="stat"><b>0.919</b>macro F1</div>
+      <div class="stat"><b>86 of 90</b>Critical windows caught; the other 4 were called Warning</div>
+      <div class="stat"><b>0.913</b>macro F1 of a classical SVM on the same split</div>
+    </div>
+    <div class="cols small">
+      <p><b>Model.</b> Quantum support vector machine: 4 qubits, ZZ feature map (linear entanglement) with 1 repetition, exact statevector kernel (Qiskit 2.6.3, scikit-learn 1.9.1). This page runs the same trained model and gives the same answer as Python on all 5,200 check inputs.</p>
+      <p><b>Limits.</b> The dataset was generated from the motor's published electrical specifications with realistic sensor noise; retrain on ESP32 recordings from the prototype before trusting it on a real motor. The quantum kernel here is computed exactly on a classical computer, and the classical SVM scores about the same.</p>
+    </div>
+  </div>
+</section>
+
+<script src="model.js"></script>
+<script src="qsvm.js"></script>
+<script>
+{
+  const M = MODEL;
+  const S = [
+    { name: "Temperature", unit: "°C", dp: 1, step: 0.1 },
+    { name: "Vibration", unit: "g RMS", dp: 2, step: 0.01 },
+    { name: "Current", unit: "A", dp: 3, step: 0.001 },
+    { name: "Speed", unit: "rpm", dp: 0, step: 10 },
+  ];
+  const ACTION = {
+    Normal: "Running within its learned normal range. Keep monitoring.",
+    Warning: "Readings are drifting away from normal. Schedule an inspection.",
+    Critical: "Strong abnormal pattern. Stop the motor and service it now.",
+  };
+  const NICE = { healthy: "Healthy", overload: "Overload", bearing_wear: "Worn bearing", imbalance: "Imbalance" };
+  const $ = id => document.getElementById(id);
+  const fmt = (v, i) => Number(v).toLocaleString("en-US", { minimumFractionDigits: S[i].dp, maximumFractionDigits: S[i].dp });
+  const lo = i => +M.min[i].toFixed(S[i].dp), hi = i => +M.max[i].toFixed(S[i].dp);
+  const pct = (v, i) => (v - M.min[i]) / (M.max[i] - M.min[i]) * 100;
+
+  $("sensors").innerHTML = S.map((s, i) => `
+    <div class="sensor">
+      <div class="row">
+        <label for="n${i}">${s.name}</label>
+        <span class="num"><input type="number" id="n${i}" min="${lo(i)}" max="${hi(i)}" step="${s.step}" aria-label="${s.name} in ${s.unit}"><span class="mute small">${s.unit}</span></span>
+      </div>
+      <div class="track">
+        <span class="band-n" style="left:${pct(M.ranges.Normal.p10[i], i)}%;width:${pct(M.ranges.Normal.p90[i], i) - pct(M.ranges.Normal.p10[i], i)}%"></span>
+        <input type="range" id="r${i}" min="${lo(i)}" max="${hi(i)}" step="${s.step}" aria-label="${s.name} slider">
+      </div>
+      <div class="scale"><span>${fmt(M.min[i], i)}</span><span>${fmt(M.max[i], i)}</span></div>
+    </div>`).join("");
+
+  // Dial gauges: needle, healthy band (p10–p90) and a 60-reading trend line, one per sensor.
+  const G = { cx: 60, cy: 62, r: 48 };
+  const pt = f => { const a = Math.PI * (1 - Math.min(1, Math.max(0, f))); return `${(G.cx + G.r * Math.cos(a)).toFixed(1)} ${(G.cy - G.r * Math.sin(a)).toFixed(1)}`; };
+  const arc = (a, b) => `M${pt(a)} A${G.r} ${G.r} 0 0 1 ${pt(b)}`;
+  $("gauges").innerHTML = S.map((s, i) => `
+    <div class="gauge">
+      <svg viewBox="0 0 120 70" aria-hidden="true">
+        <path d="${arc(0, 1)}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/>
+        <path d="${arc(pct(M.ranges.Normal.p10[i], i) / 100, pct(M.ranges.Normal.p90[i], i) / 100)}" fill="none" stroke="var(--Normal)" stroke-width="9" opacity=".55"/>
+        <line id="g${i}" x1="${G.cx}" y1="${G.cy}" x2="${G.cx}" y2="${G.cy - G.r + 6}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" style="transform-origin:${G.cx}px ${G.cy}px;transition:transform .35s"/>
+        <circle cx="${G.cx}" cy="${G.cy}" r="5" fill="var(--ink)"/>
+      </svg>
+      <div class="gv" id="gv${i}">–</div><div class="gn">${s.name} · ${s.unit}</div>
+      <svg viewBox="0 0 120 22" preserveAspectRatio="none" style="height:22px;margin-top:4px" aria-hidden="true"><polyline id="sp${i}" fill="none" stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+    </div>`).join("");
+  const hist = [];
+  function gauges(x) {
+    hist.push(x); if (hist.length > 60) hist.shift();
+    x.forEach((v, i) => {
+      $("g" + i).style.transform = `rotate(${(pct(v, i) / 100 - 0.5) * 180}deg)`;
+      $("gv" + i).textContent = fmt(v, i);
+      $("sp" + i).setAttribute("points", hist.map((h, k) => `${(k / 59 * 120).toFixed(1)},${(20 - pct(h[i], i) / 100 * 18).toFixed(1)}`).join(" "));
+    });
+  }
+
+  const groups = [["healthy", "Normal"], ["overload", "Warning"], ["overload", "Critical"], ["bearing_wear", "Warning"],
+    ["bearing_wear", "Critical"], ["imbalance", "Warning"], ["imbalance", "Critical"]];
+  const pattern = (f, s) => M.patterns.find(p => p.fault === f && p.state === s);
+  $("presets").innerHTML = groups.map(([f, s], k) =>
+    `<button data-p="${k}"><span class="dot" style="background:var(--${s})"></span>${NICE[f]}${f === "healthy" ? "" : " · " + s}</button>`).join("");
+  $("patterns").tBodies[0].innerHTML = M.patterns.map((p, k) => `<tr><td>${NICE[p.fault]}</td>
+    <td><span class="dot" style="background:var(--${p.state})"></span>${p.state}</td>
+    ${p.x.map((v, i) => `<td>${fmt(v, i)}</td>`).join("")}<td><button data-t="${k}">Try</button></td></tr>`).join("");
+
+  const values = () => S.map((_, i) => +$("r" + i).value);
+  const set = (x, source) => {
+    x.forEach((v, i) => { const c = Math.min(hi(i), Math.max(lo(i), v)); $("r" + i).value = c; $("n" + i).value = c.toFixed(S[i].dp); });
+    show(source);
+  };
+
+  // Light server (server.py): it reruns the Qiskit model and the ESP32 polls it for the colour.
+  let timer, seq = 0, online = false;
+  const lamps = st => { M.states.forEach(s => $("L-" + s).classList.toggle("on", s === st)); };
+  function send(x, st) {
+    if (!online) lamps(st);
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const me = ++seq;
+      try {
+        const body = Object.fromEntries(M.sensors.map((k, i) => [k, x[i]]));
+        const r = await fetch("api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if (!r.ok) throw r;
+        const d = await r.json();
+        if (me !== seq) return;  // a newer reading is already on its way
+        online = true; lamps(d.state); link(d);
+      } catch { online = false; lamps(st); link(null); }
+    }, 150);
+  }
+  function link(d) {
+    $("link").textContent = !d ? "Light server not reachable, so the lights here only show the page's own answer. Start server.py and open the page from it to drive the ESP32."
+      : d.esp32_seconds_ago == null ? `Server answered ${d.state}. No ESP32 has connected yet.`
+      : d.esp32_seconds_ago < 3 ? `Server answered ${d.state}. ESP32 connected: its ${d.color} light is on.`
+      : `Server answered ${d.state}. ESP32 last seen ${Math.round(d.esp32_seconds_ago)} s ago, so check its power and Wi-Fi.`;
+  }
+  setInterval(async () => {
+    if (!online) return;
+    try { link(await (await fetch("api/status")).json()); } catch { online = false; link(null); }
+  }, 2000);
+
+  function show(source) {
+    const x = values(), r = classify(M, x), st = M.states[r.state];
+    $("state").textContent = st;
+    $("action").textContent = ACTION[st];
+    $("status").style.background = `var(--s${st})`;
+    current = st;
+    gauges(x);
+    send(x, st);
+
+    $("source").hidden = !source;
+    if (source) $("source").textContent = source(st);
+
+    const P = M.physics;
+    const expect = (P.V - x[2] * P.R * (1 + 0.0039 * (x[0] - 25))) / P.KE;
+    const off = Math.abs(x[3] - expect) > P.tol;
+    $("physics").hidden = !off;
+    if (off) $("physics").textContent = `This combination can't happen on this motor: at ${fmt(x[2], 2)} A it would turn about ${fmt(Math.round(expect / 10) * 10, 3)} rpm (± ${P.tol}). The model still answers, but it never saw readings like these, so treat it as a guess.`;
+
+    $("angles").innerHTML = r.angles.map((a, i) => `<div class="bar"><span>Qubit ${i + 1} · ${S[i].name.toLowerCase()}</span>
+      <span class="t"><i style="width:${Math.max(0, Math.min(100, a / M.top * 100))}%"></i></span><b>${a.toFixed(2)} rad</b></div>`).join("");
+    $("duels").innerHTML = r.duels.map(d => `<div class="duel"><span>${M.states[d.a]} vs ${M.states[d.b]}</span>
+      <span><span class="dot" style="background:var(--${M.states[d.win]})"></span>${M.states[d.win]} · margin ${d.margin.toFixed(2)}</span></div>`).join("");
+  }
+
+  // ---- Simulator: a fault grows from a random onset; readings drift from the healthy pattern
+  // through the fault's Warning median to its Critical median, with sensor noise. Speed follows
+  // from current through the motor equation, so the page's physics check stays satisfied.
+  const NOISE = [0.6, 0.02, 0.004];
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  const lerp = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+  let sim = null, current = "Normal", timerSim = null;
+  function newRun() {
+    const pick = $("scen").value;
+    const fault = pick === "random" ? ["overload", "bearing_wear", "imbalance"][Math.floor(Math.random() * 3)] : pick;
+    sim = { t: 0, fault, onset: 60 + Math.random() * 120, ramp: 480 + Math.random() * 240, x: pattern("healthy", "Normal").x.slice(), last: null };
+    hist.length = 0;
+  }
+  function tick() {
+    const step = 15 * +$("speed").value;  // 0.5 s of real time = 15 s of motor time at 1×
+    sim.t += step;
+    const base = pattern("healthy", "Normal").x;
+    const sev = sim.fault === "healthy" ? 0 : Math.min(1, Math.max(0, (sim.t - sim.onset) / sim.ramp));
+    const target = sim.fault === "healthy" ? base : sev < 0.5 ? lerp(base, pattern(sim.fault, "Warning").x, sev * 2)
+      : lerp(pattern(sim.fault, "Warning").x, pattern(sim.fault, "Critical").x, (sev - 0.5) * 2);
+    // temperature lags (thermal mass); vibration and current follow quickly
+    sim.x[0] += (target[0] - sim.x[0]) * (1 - Math.exp(-step / 60)) + NOISE[0] * gauss() * 0.3;  // ~60 s thermal lag at any speed
+    for (const i of [1, 2]) sim.x[i] = Math.max(M.min[i], target[i] + NOISE[i] * gauss());
+    const P = M.physics;
+    sim.x[3] = (P.V - sim.x[2] * P.R * (1 + 0.0039 * (sim.x[0] - 25))) / P.KE + 40 * gauss();
+    set(sim.x);
+    const mm = String(Math.floor(sim.t / 60)).padStart(2, "0"), ss = String(Math.floor(sim.t % 60)).padStart(2, "0");
+    $("clock").textContent = `t = ${mm}:${ss}`;
+    if (current !== sim.last) {
+      const name = NICE[sim.fault];
+      $("simlog").textContent = sim.last == null ? `Running · hidden fault: ${name}. Watching for changes…`
+        : `At ${mm}:${ss} the model switched from ${sim.last} to ${current}` + (current === "Critical" ? ` (${name}). Stop the motor!` : ".");
+      if (sim.last != null) alertChange(current);
+      sim.last = current;
+    }
+    sim.crit = current === "Critical" ? (sim.crit || 0) + 1 : 0;
+    if (sim.crit >= 2) trip(mm, ss);  // two readings in a row, so one noisy window can't trip it
+  }
+  // Protection trip: cut power, let the rotor coast to a stop, lock out until the operator restarts.
+  function trip(mm, ss) {
+    clearInterval(timerSim); timerSim = null; sim.tripped = true;
+    $("livedot").classList.remove("on");
+    $("go").textContent = "⟲ Restart motor";
+    $("trip").setAttribute("opacity", 1);
+    $("simlog").textContent = `⏻ AUTO SHUTDOWN at ${mm}:${ss}: the model confirmed Critical (${NICE[sim.fault]}). Power was cut and the motor is coasting to a stop. Service it, then press Restart motor.`;
+    beep(620, 110, 1.4, 0.22);
+    navigator.vibrate?.([600, 150, 600]);
+  }
+  function startSim() {
+    if (!sim || sim.tripped) { newRun(); $("trip").setAttribute("opacity", 0); }
+    if (soundOn) { audio(); A?.ctx.resume(); }
+    timerSim = setInterval(tick, 500); tick();
+    $("go").textContent = "❚❚ Pause"; $("livedot").classList.add("on");
+  }
+  function pauseSim() {
+    clearInterval(timerSim); timerSim = null; $("livedot").classList.remove("on");
+    $("go").textContent = sim?.tripped ? "⟲ Restart motor" : sim ? "▶ Resume" : "▶ Start simulator";
+  }
+  $("go").addEventListener("click", () => (timerSim ? pauseSim() : startSim()));
+  $("reset").addEventListener("click", () => {
+    pauseSim(); sim = null; $("go").textContent = "▶ Start simulator"; $("clock").textContent = "t = 00:00";
+    $("simlog").textContent = "Reset. Press Start for a new run."; $("trip").setAttribute("opacity", 0); hist.length = 0; set(pattern("healthy", "Normal").x);
+  });
+  $("scen").addEventListener("change", () => { if (sim) { const run = !!timerSim; pauseSim(); newRun(); if (run) startSim(); } });
+
+  // Motor animation: spins with rpm, shakes harder with vibration, heat and alarms, glows and smokes when hot.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SVGNS = "http://www.w3.org/2000/svg", puffs = [];
+  const VENTS = [70, 110, 150, 200];
+  let ang = 0, spin = 0, prev = performance.now(), spawn = 0;
+  let A = null, soundOn = true, lastBeep = 0;  // sound state, used by frame()
+  const heatOf = x => Math.max(0, Math.min(1, (x[0] - 44) / (M.max[0] - 44)));
+  (function frame(now) {
+    const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
+    const x = values(), on = !!timerSim, hot = heatOf(x);
+    spin += ((on ? x[3] / M.max[3] * 900 : 0) - spin) * Math.min(1, dt * 2);  // deg/s, eases up and coasts down
+    ang = (ang + spin * dt) % 360;
+    $("rotor").setAttribute("transform", `rotate(${ang.toFixed(1)} 322 117)`);
+    // shake: vibration reading + extra when warm or alarming, scaled by how fast it is turning
+    const alarm = { Normal: 0, Warning: 1.6, Critical: 4 }[current];
+    const amp = still ? 0 : ((x[1] / M.max[1]) * 4 + alarm + hot * 2.5) * Math.min(1, spin / 600);
+    $("shake").setAttribute("transform", `translate(${(amp * gauss() * 0.45).toFixed(2)} ${(amp * gauss() * 0.3).toFixed(2)})`);
+    $("heat").setAttribute("opacity", (Math.min(0.85, hot * 0.9) * (0.9 + 0.1 * Math.sin(now / 180))).toFixed(2));
+    // beacon: steady state colour, flashing when Critical
+    const flash = current === "Critical" ? Math.floor(now / 300) % 2 : current === "Warning" ? Math.floor(now / 700) % 2 : 1;
+    $("beacon").setAttribute("fill", flash ? `var(--s${current})` : "#333");
+    // smoke: puffs rise from the vents once the motor runs hot, thicker when Critical
+    const rate = (hot > 0.15 ? hot * 14 : 0) + (current === "Critical" ? 6 : 0);
+    spawn += rate * dt * (spin > 100 ? 1 : 0.3) * (still ? 0.4 : 1);
+    while (spawn >= 1 && puffs.length < 80) {
+      spawn--;
+      const c = document.createElementNS(SVGNS, "circle");
+      c.setAttribute("fill", current === "Critical" ? "#4a4652" : "#8d8a99");
+      $("smoke").appendChild(c);
+      puffs.push({ c, x: VENTS[Math.floor(Math.random() * 4)] + gauss() * 6, y: 60, r: 4, vx: gauss() * 6, life: 0, max: 2.2 + Math.random() * 1.5 });
+    }
+    spawn = Math.min(spawn, 1);
+    for (let k = puffs.length - 1; k >= 0; k--) {
+      const p = puffs[k]; p.life += dt;
+      if (p.life > p.max) { p.c.remove(); puffs.splice(k, 1); continue; }
+      p.y -= (28 + p.life * 10) * dt; p.x += (p.vx + 8) * dt; p.r += 9 * dt;
+      p.c.setAttribute("cx", p.x.toFixed(1)); p.c.setAttribute("cy", p.y.toFixed(1)); p.c.setAttribute("r", p.r.toFixed(1));
+      p.c.setAttribute("opacity", (0.55 * Math.min(1, p.life * 3) * (1 - p.life / p.max)).toFixed(2));
+    }
+    $("simcard").classList.toggle("warn", on && current === "Warning");
+    $("simcard").classList.toggle("crit", on && current === "Critical");
+    $("simcard").classList.toggle("tripped", !!sim?.tripped);
+    sound(x, hot, now);
+    requestAnimationFrame(frame);
+  })(prev);
+
+  // Sound (Web Audio, no files): hum pitched by rpm, grinding noise by vibration, beeps on Warning, siren on Critical.
+  function audio() {
+    if (A || !window.AudioContext) return A;
+    const ctx = new AudioContext(), out = ctx.createGain(); out.gain.value = 0.6; out.connect(ctx.destination);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
+    const hum = ctx.createGain(); hum.gain.value = 0; lp.connect(hum).connect(out);
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), o3 = ctx.createOscillator();
+    o1.type = "sawtooth"; o2.type = "square"; o3.type = "sine";
+    const g3 = ctx.createGain(); g3.gain.value = 0.25;
+    o1.connect(lp); o2.connect(lp); o3.connect(g3).connect(hum);
+    const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1600; bp.Q.value = 1.2;
+    const grind = ctx.createGain(); grind.gain.value = 0; noise.connect(bp).connect(grind).connect(out);
+    [o1, o2, o3, noise].forEach(n => n.start());
+    return (A = { ctx, out, hum, grind, o1, o2, o3 });
+  }
+  function beep(f0, f1, dur, vol = 0.18) {
+    if (!A || !soundOn) return;
+    const t = A.ctx.currentTime, o = A.ctx.createOscillator(), g = A.ctx.createGain();
+    o.type = "triangle"; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g).connect(A.out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sound(x, hot, now) {
+    if (!A) return;
+    const t = A.ctx.currentTime, k = spin / 900, f = Math.max(20, k * M.max[3] / 60);  // pitch follows the visible spin
+    A.o1.frequency.setTargetAtTime(f, t, 0.1); A.o2.frequency.setTargetAtTime(f * 2, t, 0.1); A.o3.frequency.setTargetAtTime(f * 6, t, 0.1);
+    A.hum.gain.setTargetAtTime(soundOn ? 0.05 * Math.min(1, k * 1.3) : 0, t, 0.15);
+    A.grind.gain.setTargetAtTime(soundOn && timerSim ? Math.min(0.12, (x[1] / M.max[1]) * 0.12 + hot * 0.03) : 0, t, 0.15);
+    if (!timerSim) return;
+    if (current === "Critical" && now - lastBeep > 1100) { lastBeep = now; beep(700, 1150, 0.5); setTimeout(() => beep(1150, 700, 0.5), 520); }
+  }
+  // fires once per state change from tick(): beeps + phone vibration
+  function alertChange(st) {
+    if (st === "Warning") { beep(880, 880, 0.15); setTimeout(() => beep(880, 880, 0.15), 220); navigator.vibrate?.([200, 100, 200]); }
+    if (st === "Critical") navigator.vibrate?.([400, 100, 400, 100, 400]);
+    if (st === "Normal") beep(520, 780, 0.2, 0.12);
+  }
+  $("snd").addEventListener("click", () => {
+    soundOn = !soundOn; audio(); A?.ctx.resume();
+    $("snd").setAttribute("aria-pressed", soundOn); $("snd").textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+  });
+
+  S.forEach((_, i) => {
+    $("r" + i).addEventListener("input", e => { pauseSim(); $("n" + i).value = (+e.target.value).toFixed(S[i].dp); show(); });
+    $("n" + i).addEventListener("input", e => {
+      pauseSim();
+      const v = parseFloat(e.target.value);
+      if (Number.isFinite(v)) { $("r" + i).value = Math.min(hi(i), Math.max(lo(i), v)); show(); }
+    });
+    $("n" + i).addEventListener("change", e => {
+      const v = parseFloat(e.target.value);
+      set(values().map((x, j) => (j === i && Number.isFinite(v) ? v : x)));
+    });
+  });
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.p || b.dataset.t || b.id === "real") pauseSim();
+    if (b.dataset.p) { const [f, s] = groups[b.dataset.p]; set(pattern(f, s).x); }
+    if (b.dataset.t) { set(M.patterns[b.dataset.t].x); $("in-h").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (b.id === "real") {
+      const ex = M.examples[Math.floor(Math.random() * M.examples.length)], truth = M.states[ex[4]];
+      set(ex.slice(0, 4), st => `Real window from unseen test run ${ex[5]}. True state: ${truth}. ` +
+        (st === truth ? "The model got it right." : `The model said ${st}, so this is one of its mistakes.`));
+    }
+  });
+
+  set(pattern("bearing_wear", "Warning").x);
+}
+</script>
+<script>
+{ // Capsule nav: the pill slides to the section in view; the guide band counts as Manual.
+  const nav = document.getElementById("nav"), pill = document.getElementById("pill"), links = [...nav.querySelectorAll("a")];
+  const zones = [["auto", "auto"], ["manual", "manual"], ["guide-h", "manual"], ["results", "results"]];
+  const move = a => { links.forEach(l => l.setAttribute("aria-current", l === a)); pill.style.left = a.offsetLeft + "px"; pill.style.width = a.offsetWidth + "px"; };
+  let active = links[0];
+  function spy() {
+    let id = "auto";
+    for (const [z, t] of zones) { const el = document.getElementById(z); if (el && el.getBoundingClientRect().top < innerHeight * 0.4) id = t; }
+    if (innerHeight + scrollY >= document.body.scrollHeight - 4) id = "results";
+    active = links.find(l => l.hash === "#" + id); move(active);
+    nav.classList.toggle("scrolled", scrollY > 40);
+  }
+  addEventListener("scroll", spy, { passive: true });
+  addEventListener("resize", () => move(active));
+  document.fonts?.ready.then(() => move(active));
+  spy();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

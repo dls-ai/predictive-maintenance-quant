@@ -1,0 +1,42 @@
+windows: train 1920, validation 640, test 640
+
+best validation macro F1 per quantum feature map:
+  Z  reps=1  F1=0.933  scale=0..3.14  C=10
+  Z  reps=2  F1=0.938  scale=0..2.00  C=10
+  ZZ reps=1  F1=0.941  scale=0..1.00  C=100
+  ZZ reps=2  F1=0.938  scale=0..0.50  C=1000
+chosen quantum  : (0.9406797920391438, 'ZZ', 1, 1.0, 100)
+chosen classical: (0.9392803434971659, 3, 100)
+
+=== Quantum SVM on unseen test runs ===
+              precision    recall  f1-score   support
+
+      Normal      0.992     0.944     0.967       409
+     Warning      0.826     0.908     0.865       141
+    Critical      0.896     0.956     0.925        90
+
+    accuracy                          0.938       640
+   macro avg      0.905     0.936     0.919       640
+weighted avg      0.942     0.938     0.939       640
+
+[[386  23   0]
+ [  3 128  10]
+ [  0   4  86]]
+
+=== Classical RBF SVM on unseen test runs ===
+              precision    recall  f1-score   support
+
+      Normal      0.995     0.946     0.970       409
+     Warning      0.825     0.901     0.861       141
+    Critical      0.876     0.944     0.909        90
+
+    accuracy                          0.936       640
+   macro avg      0.899     0.930     0.913       640
+weighted avg      0.941     0.936     0.937       640
+
+[[387  22   0]
+ [  2 127  12]
+ [  0   5  85]]
+
+quantum - classical macro F1, 95% interval: [-0.016  0.027]
+one live prediction: 1.39 s

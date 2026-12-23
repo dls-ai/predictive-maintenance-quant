@@ -1,0 +1,198 @@
+{
+ "accuracy_by_size": [
+  {
+   "model": "Quantum Z (chosen)",
+   "n": 30,
+   "f1": 0.7547,
+   "lo": 0.6126,
+   "hi": 0.8451
+  },
+  {
+   "model": "Quantum ZZ (entangled)",
+   "n": 30,
+   "f1": 0.8405,
+   "lo": 0.79,
+   "hi": 0.8601
+  },
+  {
+   "model": "Classical RBF SVM",
+   "n": 30,
+   "f1": 0.7996,
+   "lo": 0.7242,
+   "hi": 0.863
+  },
+  {
+   "model": "Quantum Z (chosen)",
+   "n": 60,
+   "f1": 0.8097,
+   "lo": 0.7731,
+   "hi": 0.8338
+  },
+  {
+   "model": "Quantum ZZ (entangled)",
+   "n": 60,
+   "f1": 0.8431,
+   "lo": 0.7962,
+   "hi": 0.8825
+  },
+  {
+   "model": "Classical RBF SVM",
+   "n": 60,
+   "f1": 0.8294,
+   "lo": 0.8148,
+   "hi": 0.8504
+  },
+  {
+   "model": "Quantum Z (chosen)",
+   "n": 120,
+   "f1": 0.8767,
+   "lo": 0.8504,
+   "hi": 0.9174
+  },
+  {
+   "model": "Quantum ZZ (entangled)",
+   "n": 120,
+   "f1": 0.8699,
+   "lo": 0.821,
+   "hi": 0.9076
+  },
+  {
+   "model": "Classical RBF SVM",
+   "n": 120,
+   "f1": 0.8803,
+   "lo": 0.855,
+   "hi": 0.9401
+  },
+  {
+   "model": "Quantum Z (chosen)",
+   "n": 240,
+   "f1": 0.882,
+   "lo": 0.8668,
+   "hi": 0.9048
+  },
+  {
+   "model": "Quantum ZZ (entangled)",
+   "n": 240,
+   "f1": 0.8773,
+   "lo": 0.8599,
+   "hi": 0.8872
+  },
+  {
+   "model": "Classical RBF SVM",
+   "n": 240,
+   "f1": 0.891,
+   "lo": 0.874,
+   "hi": 0.9094
+  },
+  {
+   "model": "Quantum Z (chosen)",
+   "n": 480,
+   "f1": 0.9151,
+   "lo": 0.9024,
+   "hi": 0.9301
+  },
+  {
+   "model": "Quantum ZZ (entangled)",
+   "n": 480,
+   "f1": 0.8917,
+   "lo": 0.8691,
+   "hi": 0.9098
+  },
+  {
+   "model": "Classical RBF SVM",
+   "n": 480,
+   "f1": 0.9144,
+   "lo": 0.8908,
+   "hi": 0.9301
+  },
+  {
+   "model": "Quantum Z (chosen)",
+   "n": 960,
+   "f1": 0.9208,
+   "lo": 0.9208,
+   "hi": 0.9208
+  },
+  {
+   "model": "Quantum ZZ (entangled)",
+   "n": 960,
+   "f1": 0.9068,
+   "lo": 0.9068,
+   "hi": 0.9068
+  },
+  {
+   "model": "Classical RBF SVM",
+   "n": 960,
+   "f1": 0.9235,
+   "lo": 0.9235,
+   "hi": 0.9235
+  }
+ ],
+ "timing": [
+  {
+   "model": "Quantum Z (chosen)",
+   "train_s": 4.8216,
+   "predict_ms": 6.3242,
+   "f1": 0.9208
+  },
+  {
+   "model": "Quantum ZZ (entangled)",
+   "train_s": 5.0204,
+   "predict_ms": 7.5457,
+   "f1": 0.9068
+  },
+  {
+   "model": "Classical RBF SVM",
+   "train_s": 0.0047,
+   "predict_ms": 0.009,
+   "f1": 0.9235
+  }
+ ],
+ "qubits": [
+  {
+   "qubits": 4,
+   "sim_s": 0.01106,
+   "memory_mb": 0.0
+  },
+  {
+   "qubits": 8,
+   "sim_s": 0.00141,
+   "memory_mb": 0.004
+  },
+  {
+   "qubits": 12,
+   "sim_s": 0.00283,
+   "memory_mb": 0.066
+  },
+  {
+   "qubits": 16,
+   "sim_s": 0.10156,
+   "memory_mb": 1.049
+  },
+  {
+   "qubits": 18,
+   "sim_s": 0.37584,
+   "memory_mb": 4.194
+  },
+  {
+   "qubits": 20,
+   "sim_s": 1.74594,
+   "memory_mb": 16.777
+  },
+  {
+   "qubits": 22,
+   "sim_s": 8.49655,
+   "memory_mb": 67.109
+  },
+  {
+   "qubits": 24,
+   "sim_s": 34.35486,
+   "memory_mb": 268.435
+  }
+ ],
+ "hardware": {
+  "train_windows": 960,
+  "train_circuits": 460320,
+  "predict_circuits": 167,
+  "shots_per_circuit": 1024
+ }
+}

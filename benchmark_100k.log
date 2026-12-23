@@ -1,0 +1,34 @@
+motor_130_dataset_100k.csv windows: fit 2560 test 640
+{'model': 'Quantum Z', 'n': 30, 'f1': 0.6176, 'lo': 0.4809, 'hi': 0.7953}
+{'model': 'Quantum ZZ (entangled, chosen)', 'n': 30, 'f1': 0.728, 'lo': 0.615, 'hi': 0.8445}
+{'model': 'Classical RBF SVM', 'n': 30, 'f1': 0.7244, 'lo': 0.6314, 'hi': 0.822}
+{'model': 'Quantum Z', 'n': 60, 'f1': 0.7801, 'lo': 0.7382, 'hi': 0.8426}
+{'model': 'Quantum ZZ (entangled, chosen)', 'n': 60, 'f1': 0.8025, 'lo': 0.7529, 'hi': 0.8482}
+{'model': 'Classical RBF SVM', 'n': 60, 'f1': 0.7968, 'lo': 0.7228, 'hi': 0.8565}
+{'model': 'Quantum Z', 'n': 120, 'f1': 0.8687, 'lo': 0.8295, 'hi': 0.8923}
+{'model': 'Quantum ZZ (entangled, chosen)', 'n': 120, 'f1': 0.867, 'lo': 0.8545, 'hi': 0.8815}
+{'model': 'Classical RBF SVM', 'n': 120, 'f1': 0.8902, 'lo': 0.8692, 'hi': 0.915}
+{'model': 'Quantum Z', 'n': 240, 'f1': 0.8904, 'lo': 0.8759, 'hi': 0.9079}
+{'model': 'Quantum ZZ (entangled, chosen)', 'n': 240, 'f1': 0.8875, 'lo': 0.851, 'hi': 0.9084}
+{'model': 'Classical RBF SVM', 'n': 240, 'f1': 0.8871, 'lo': 0.8751, 'hi': 0.898}
+{'model': 'Quantum Z', 'n': 480, 'f1': 0.8991, 'lo': 0.8829, 'hi': 0.9152}
+{'model': 'Quantum ZZ (entangled, chosen)', 'n': 480, 'f1': 0.8857, 'lo': 0.8734, 'hi': 0.8943}
+{'model': 'Classical RBF SVM', 'n': 480, 'f1': 0.9061, 'lo': 0.8935, 'hi': 0.9213}
+{'model': 'Quantum Z', 'n': 960, 'f1': 0.9045, 'lo': 0.8947, 'hi': 0.9173}
+{'model': 'Quantum ZZ (entangled, chosen)', 'n': 960, 'f1': 0.9021, 'lo': 0.8863, 'hi': 0.9131}
+{'model': 'Classical RBF SVM', 'n': 960, 'f1': 0.9, 'lo': 0.8914, 'hi': 0.909}
+{'model': 'Quantum Z', 'n': 2560, 'f1': 0.9002, 'lo': 0.9002, 'hi': 0.9002}
+{'model': 'Quantum ZZ (entangled, chosen)', 'n': 2560, 'f1': 0.919, 'lo': 0.919, 'hi': 0.919}
+{'model': 'Classical RBF SVM', 'n': 2560, 'f1': 0.9133, 'lo': 0.9133, 'hi': 0.9133}
+{'model': 'Quantum Z', 'train_s': 31.6911, 'predict_ms': 13.7476, 'f1': 0.9002}
+{'model': 'Quantum ZZ (entangled, chosen)', 'train_s': 32.3589, 'predict_ms': 14.7525, 'f1': 0.919}
+{'model': 'Classical RBF SVM', 'train_s': 0.0254, 'predict_ms': 0.0187, 'f1': 0.9133}
+{'qubits': 4, 'sim_s': 0.00084, 'memory_mb': 0.0}
+{'qubits': 8, 'sim_s': 0.00117, 'memory_mb': 0.004}
+{'qubits': 12, 'sim_s': 0.00274, 'memory_mb': 0.066}
+{'qubits': 16, 'sim_s': 0.13651, 'memory_mb': 1.049}
+{'qubits': 18, 'sim_s': 0.36206, 'memory_mb': 4.194}
+{'qubits': 20, 'sim_s': 1.61766, 'memory_mb': 16.777}
+{'qubits': 22, 'sim_s': 7.4791, 'memory_mb': 67.109}
+{'qubits': 24, 'sim_s': 32.22111, 'memory_mb': 268.435}
+{'train_windows': 2560, 'train_circuits': 3275520, 'shots_per_circuit': 1024}
